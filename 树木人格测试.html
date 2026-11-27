@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你是哪一种树？｜树木人格测试</title>
+<style>
+  :root{
+    --green:#2f9e6e;
+    --green-dark:#1f7b55;
+    --green-soft:#e7f6ed;
+    --orange:#ff8a5b;
+    --blue:#5aa9f0;
+    --purple:#a78bfa;
+    --ink:#23362f;
+    --muted:#6d8379;
+    --line:#e5eee8;
+    --card:#ffffff;
+    --shadow:0 18px 50px rgba(38,92,65,.12);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(135deg,#f2fbf3 0%,#eaf5ff 55%,#fff5ec 100%);
+    background-attachment:fixed;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  .blob{position:fixed;border-radius:50%;filter:blur(3px);opacity:.42;pointer-events:none;z-index:0;}
+  .blob.b1{width:300px;height:300px;background:#bfe8cf;top:-90px;left:-90px;}
+  .blob.b2{width:260px;height:260px;background:#cfe4ff;bottom:-80px;right:-60px;}
+  .blob.b3{width:180px;height:180px;background:#ffe0c9;top:45%;right:6%;opacity:.3;}
+  .app{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:34px 20px 70px;}
+  .screen{display:none;}
+  .screen.active{display:block;animation:rise .5s cubic-bezier(.22,1,.36,1) both;}
+  @keyframes rise{from{opacity:0;transform:translateY(18px) scale(.985);}to{opacity:1;transform:none;}}
+
+  /* ---------- 封面 ---------- */
+  .hero{text-align:center;padding:26px 12px 10px;}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    background:rgba(255,255,255,.8);border:1px solid var(--line);
+    padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;
+    color:var(--green-dark);box-shadow:0 6px 18px rgba(47,158,110,.08);
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--orange);display:inline-block;}
+  .hero h1{
+    font-size:clamp(38px,7vw,64px);line-height:1.2;margin:24px 0 12px;
+    letter-spacing:-1px;font-weight:900;
+    background:linear-gradient(100deg,#1f7b55 10%,#2f9e6e 45%,#f0935f 95%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.lead{font-size:17px;color:var(--muted);margin:0 auto 8px;max-width:520px;}
+  .hero-art{margin:14px auto 6px;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle at 50% 55%,#ffffff 0%,#eff9f2 65%,rgba(255,255,255,0) 72%);
+    display:grid;place-items:center;}
+  .hero-art svg{width:200px;height:210px;filter:drop-shadow(0 14px 18px rgba(40,100,70,.16));}
+  .start-btn{
+    margin-top:6px;border:0;cursor:pointer;color:#fff;font-size:17px;font-weight:800;
+    padding:15px 44px;border-radius:999px;letter-spacing:.5px;
+    background:linear-gradient(100deg,var(--green),#43b984);
+    box-shadow:0 12px 28px rgba(47,158,110,.3);
+    transition:transform .2s,box-shadow .2s;
+  }
+  .start-btn:hover{transform:translateY(-3px);box-shadow:0 18px 34px rgba(47,158,110,.38);}
+  .start-btn:active{transform:translateY(0);}
+  .hint{font-size:13px;color:#93a69c;margin-top:16px;}
+
+  /* ---------- 答题 ---------- */
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:900;font-size:16px;color:var(--green-dark);}
+  .logo-mark{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--green),#65c99a);color:#fff;font-size:15px;}
+  .text-btn{border:0;background:transparent;color:var(--muted);font-size:13px;cursor:pointer;
+    font-weight:700;padding:8px 12px;border-radius:10px;transition:background .2s,color .2s;}
+  .text-btn:hover{background:#fff;color:var(--green-dark);}
+  .progress-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .progress-head strong{font-size:15px;color:var(--green-dark);}
+  .progress-head span{font-size:13px;color:var(--muted);font-weight:700;}
+  .progress-track{height:14px;border-radius:999px;background:#e7efe9;overflow:hidden;
+    box-shadow:inset 0 1px 3px rgba(30,70,50,.07);}
+  .progress-fill{height:100%;width:10%;border-radius:999px;
+    background:linear-gradient(90deg,var(--green),#68cfa0,var(--blue));
+    position:relative;transition:width .5s cubic-bezier(.22,1,.36,1);}
+  .progress-fill::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.55) 45%,transparent 70%);
+    animation:shine 2.4s infinite;}
+  @keyframes shine{from{transform:translateX(-100%);}to{transform:translateX(100%);}}
+  .q-card{
+    background:var(--card);border-radius:28px;box-shadow:var(--shadow);
+    border:1px solid rgba(255,255,255,.9);margin-top:24px;padding:34px 34px 28px;
+    position:relative;overflow:hidden;
+  }
+  .q-card::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;
+    background:linear-gradient(90deg,var(--green),var(--blue),var(--orange));}
+  .q-meta{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+  .q-num{font-size:13px;font-weight:900;letter-spacing:2px;color:var(--green);
+    background:var(--green-soft);padding:5px 12px;border-radius:8px;}
+  .q-star{font-size:12px;font-weight:800;color:#e8913a;background:#fff4e3;
+    padding:5px 12px;border-radius:8px;}
+  .q-title{font-size:clamp(20px,3.6vw,27px);line-height:1.5;margin:10px 0 24px;font-weight:800;letter-spacing:-.2px;}
+  .options{display:grid;gap:12px;}
+  .opt{
+    display:flex;align-items:center;gap:16px;width:100%;text-align:left;cursor:pointer;
+    background:#f8fbf9;border:2px solid #edf3ef;border-radius:17px;
+    padding:15px 18px;font:inherit;font-size:15px;font-weight:700;color:var(--ink);
+    transition:transform .18s,border-color .18s,background .18s,box-shadow .18s;
+  }
+  .opt:hover{transform:translateX(5px);border-color:#bfe5cf;background:#f1faf5;
+    box-shadow:0 8px 20px rgba(47,158,110,.1);}
+  .opt .key{
+    flex:0 0 34px;height:34px;border-radius:11px;display:grid;place-items:center;
+    background:#fff;color:var(--green-dark);box-shadow:0 3px 8px rgba(40,90,60,.1);
+    font-size:15px;font-weight:900;border:1px solid #e6efe9;
+  }
+  .opt .txt{flex:1;}
+  .opt .arrow{color:#c3d4ca;font-size:18px;transition:transform .18s,color .18s;}
+  .opt:hover .arrow{transform:translateX(4px);color:var(--green);}
+  .opt.chosen{background:linear-gradient(100deg,#eaf8f0,#eaf4ff);border-color:var(--green);
+    box-shadow:0 10px 24px rgba(47,158,110,.18);}
+  .opt.chosen .key{background:var(--green);color:#fff;border-color:var(--green);}
+  .q-foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:12px;}
+  .kbd-tip{font-size:12px;color:#9caea4;}
+  .kbd{display:inline-block;background:#fff;border:1px solid #dfe9e3;border-bottom-width:2px;
+    border-radius:5px;padding:0 6px;font-weight:800;color:#6b8279;margin:0 2px;}
+
+  /* ---------- 结果 ---------- */
+  .result-head{text-align:center;margin-bottom:24px;}
+  .result-head .badge{background:#fff;}
+  .result-head h2{font-size:clamp(28px,5vw,40px);margin:18px 0 4px;font-weight:900;
+    background:linear-gradient(100deg,#1f7b55,#f0935f);-webkit-background-clip:text;
+    background-clip:text;color:transparent;}
+  .result-card{background:#fff;border-radius:30px;box-shadow:var(--shadow);
+    border:1px solid rgba(255,255,255,.9);overflow:hidden;
+    animation:pop .55s cubic-bezier(.34,1.56,.64,1) both;}
+  @keyframes pop{from{opacity:0;transform:scale(.94) translateY(14px);}to{opacity:1;transform:none;}}
+  .rc-top{padding:32px 34px 26px;display:flex;align-items:center;gap:28px;
+    background:linear-gradient(120deg,#f4fbf6,#eef7ff 60%,#fff6ee);}
+  .tree-portrait{flex:0 0 190px;width:190px;height:190px;border-radius:26px;background:#fff;
+    display:grid;place-items:center;box-shadow:0 10px 26px rgba(40,90,60,.12);}
+  .tree-portrait svg{width:165px;height:178px;}
+  .rc-info{min-width:0;}
+  .eyebrow{font-size:12px;font-weight:900;letter-spacing:2px;color:var(--green);}
+  .tree-name{font-size:clamp(34px,6vw,48px);font-weight:900;line-height:1.15;margin:6px 0 10px;color:#1d6f4e;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{background:#fff;border:1px solid #dcebe2;color:#3c7359;border-radius:999px;
+    padding:6px 13px;font-size:13px;font-weight:700;}
+  .score-pill{margin-top:16px;display:inline-flex;align-items:baseline;gap:8px;
+    background:linear-gradient(100deg,var(--green),#48b887);color:#fff;border-radius:14px;
+    padding:10px 18px;box-shadow:0 8px 18px rgba(47,158,110,.25);}
+  .score-pill b{font-size:24px;line-height:1;}
+  .score-pill span{font-size:12px;font-weight:700;opacity:.9;}
+  .rc-body{padding:28px 34px 32px;}
+  .block{display:flex;gap:14px;margin-bottom:22px;}
+  .block-ico{flex:0 0 34px;height:34px;border-radius:11px;display:grid;place-items:center;
+    background:#eef8f1;color:var(--green-dark);font-weight:900;font-size:16px;}
+  .block h3{margin:2px 0 6px;font-size:15px;font-weight:900;color:var(--green-dark);}
+  .block p{margin:0;color:#536a5f;font-size:14.5px;line-height:1.85;}
+  .block-list{margin:4px 0 0;padding-left:19px;color:#536a5f;font-size:14px;line-height:1.85;}
+  .block-list li{margin:3px 0;padding-left:2px;}
+  .block-list li::marker{color:var(--orange);font-weight:800;}
+  .quote-block{background:linear-gradient(100deg,#fff7ec,#f0faf4);border-radius:14px;
+    padding:15px 18px;border-left:4px solid var(--orange);}
+  .quote-block .block-ico{background:#fff1e4;color:#d57637;}
+  .quote-block p{color:#8a5a37;font-weight:700;}
+  .scale-wrap{border-top:1px dashed #dfeae3;padding-top:34px;}
+  .scale-cap{display:flex;justify-content:space-between;font-size:12px;color:#94a89d;font-weight:700;margin-bottom:26px;}
+  .scale{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;}
+  .seg{height:12px;border-radius:6px;background:#e9f1eb;position:relative;transition:transform .3s;}
+  .seg.on{background:linear-gradient(90deg,var(--green),#6bcda1);box-shadow:0 4px 12px rgba(47,158,110,.25);}
+  .seg.on::after{content:"";position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+    width:8px;height:8px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 5px rgba(255,138,91,.18);}
+  .scale-note{font-size:12.5px;color:var(--muted);margin-top:16px;}
+  .rc-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;}
+  .btn{border:0;cursor:pointer;font:inherit;font-weight:800;font-size:14px;
+    padding:13px 24px;border-radius:14px;transition:transform .2s,box-shadow .2s,background .2s;}
+  .btn-primary{background:linear-gradient(100deg,var(--green),#43b984);color:#fff;
+    box-shadow:0 10px 22px rgba(47,158,110,.25);}
+  .btn-ghost{background:#f1f7f3;color:var(--green-dark);border:1px solid #dfede4;}
+  .btn:hover{transform:translateY(-2px);}
+  .btn-primary:hover{box-shadow:0 14px 28px rgba(47,158,110,.34);}
+  .btn-ghost:hover{background:#e8f4ec;}
+  .foot-note{text-align:center;font-size:12px;color:#9aada2;margin-top:20px;}
+  .toast{position:fixed;left:50%;bottom:38px;transform:translate(-50%,20px);
+    background:#243b33;color:#fff;padding:11px 22px;border-radius:999px;font-size:13px;
+    font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:9;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media(max-width:640px){
+    .app{padding:22px 14px 50px;}
+    .q-card{padding:26px 20px 22px;border-radius:22px;}
+    .rc-top{padding:24px 20px;flex-direction:column;text-align:center;gap:14px;}
+    .tree-portrait{flex-basis:150px;width:150px;height:150px;}
+    .tree-portrait svg{width:135px;height:145px;}
+    .rc-body{padding:22px 20px 26px;}
+    .chips{justify-content:center;}
+    .opt{padding:13px 14px;font-size:14px;gap:12px;}
+    .hero-art{width:180px;height:180px;}
+    .hero-art svg{width:165px;height:175px;}
+    .opt .arrow{display:none;}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<main class="app">
+
+  <!-- 封面 -->
+  <section id="intro" class="screen active">
+    <div class="hero">
+      <div class="badge"><span class="dot"></span> 10 道题 · 约 2 分钟 · 凭第一感觉作答</div>
+      <h1>你是哪一种树？</h1>
+      <p class="lead">从待人方式到情绪表达，跟着直觉走，看看你的性格像哪一棵树。</p>
+      <div class="hero-art" id="heroArt"></div>
+      <button class="start-btn" id="startBtn">开始测试 →</button>
+      <div class="hint">选择后自动进入下一题，随时可以返回修改</div>
+    </div>
+  </section>
+
+  <!-- 答题 -->
+  <section id="quiz" class="screen">
+    <div class="topbar">
+      <div class="logo"><span class="logo-mark">树</span> 树木人格测试</div>
+      <button class="text-btn" id="quitBtn">退出重来</button>
+    </div>
+    <div class="progress-head">
+      <strong id="progressText">第 1 / 10 题</strong>
+      <span id="progressPct">10%</span>
+    </div>
+    <div class="progress-track" role="progressbar" aria-label="测试进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="q-num" id="qNum">Q 01</span>
+        <span class="q-star" id="qStar" hidden>★ 重点题</span>
+      </div>
+      <h2 class="q-title" id="qTitle"></h2>
+      <div class="options" id="options"></div>
+      <div class="q-foot">
+        <button class="text-btn" id="prevBtn">← 上一题</button>
+        <span class="kbd-tip">键盘 <span class="kbd">1</span>–<span class="kbd">4</span> 快速选择</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结果 -->
+  <section id="result" class="screen">
+    <div class="result-head">
+      <div class="badge"><span class="dot"></span> 测试完成 · 你的专属结果</div>
+      <h2>答案揭晓啦</h2>
+    </div>
+    <div class="result-card">
+      <div class="rc-top">
+        <div class="tree-portrait" id="treePortrait"></div>
+        <div class="rc-info">
+          <div class="eyebrow">YOUR TREE TYPE</div>
+          <div class="tree-name" id="treeName"></div>
+          <div class="chips" id="treeChips"></div>
+          <div class="score-pill"><b id="scoreNum">0</b><span>/ 30 分</span></div>
+        </div>
+      </div>
+      <div class="rc-body">
+        <div class="block">
+          <div class="block-ico">形</div>
+          <div><h3>树的样子</h3><p id="look"></p></div>
+        </div>
+        <div class="block">
+          <div class="block-ico">性</div>
+          <div><h3>对应性格</h3><p id="personality"></p></div>
+        </div>
+        <div class="block">
+          <div class="block-ico">行</div>
+          <div><h3>可能导致的行为</h3><ul class="block-list" id="behaviors"></ul></div>
+        </div>
+        <div class="block quote-block">
+          <div class="block-ico">语</div>
+          <div><h3>送你一句话</h3><p id="tip"></p></div>
+        </div>
+        <div class="scale-wrap">
+          <div class="scale-cap"><span>独立 · 守原则</span><span>群体 · 庇护感</span></div>
+          <div class="scale" id="scale"></div>
+          <div class="scale-note" id="scaleNote"></div>
+        </div>
+        <div class="rc-actions">
+          <button class="btn btn-primary" id="againBtn">再测一次 ↻</button>
+          <button class="btn btn-ghost" id="copyBtn">复制我的结果</button>
+        </div>
+      </div>
+    </div>
+    <div class="foot-note">以上是树的意象与人格联想，适合娱乐、创作和自我观察，不是专业心理测评。<br>和树相比，人有充分的主观能动性，不必被测试结果限定。</div>
+  </section>
+
+</main>
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+/* ---------- 数据：题目与选项分值（与测试题.docx 一致） ---------- */
+const QUESTIONS = [
+  {star:true, text:"你最不想被别人形容成：", options:[
+    {key:"A", text:"独来独往、谁都不靠", score:3},
+    {key:"B", text:"温和但有点闷", score:2},
+    {key:"C", text:"情绪都写在脸上", score:1},
+    {key:"D", text:"太爱操心、总想罩着别人", score:0}
+  ]},
+  {star:false, text:"团队里你更容易成为：", options:[
+    {key:"A", text:"坚持标准的独行者", score:0},
+    {key:"B", text:"调和气氛的倾听者", score:1},
+    {key:"C", text:"推动进度的行动派", score:2},
+    {key:"D", text:"让人安心的庇护者", score:3}
+  ]},
+  {star:false, text:"面对规则，你更倾向：", options:[
+    {key:"A", text:"只认同自己信服的规则", score:0},
+    {key:"B", text:"希望规则有弹性、有人情味", score:1},
+    {key:"C", text:"规则要清楚，执行要快", score:2},
+    {key:"D", text:"规则应维护群体稳定", score:3}
+  ]},
+  {star:false, text:"如果有人说你“太会照顾人、管太多”，你更接近：", options:[
+    {key:"A", text:"被说中了", score:3},
+    {key:"B", text:"有点准", score:2},
+    {key:"C", text:"看情况", score:1},
+    {key:"D", text:"不可能，我首先顾自己", score:0}
+  ]},
+  {star:false, text:"情绪表达上，你更像：", options:[
+    {key:"A", text:"克制，不轻易外露", score:0},
+    {key:"B", text:"温和细腻，看场合表达", score:1},
+    {key:"C", text:"鲜明直接，高兴难过都明显", score:2},
+    {key:"D", text:"稳定包容，先接住别人情绪", score:3}
+  ]},
+  {star:false, text:"你最怕别人误会你：", options:[
+    {key:"A", text:"太独、不好接近", score:3},
+    {key:"B", text:"太闷、不合群", score:2},
+    {key:"C", text:"太冲动、太情绪化", score:1},
+    {key:"D", text:"太黏人、太需要陪伴", score:0}
+  ]},
+  {star:false, text:"社交场合中，你更像：", options:[
+    {key:"A", text:"话少但有存在感", score:0},
+    {key:"B", text:"安静陪伴，和熟人更自在", score:1},
+    {key:"C", text:"主动热场，容易带动气氛", score:2},
+    {key:"D", text:"照顾落单者，维持整体和谐", score:3}
+  ]},
+  {star:false, text:"对旧人旧事，你：", options:[
+    {key:"A", text:"记得但不沉溺，向前看", score:0},
+    {key:"B", text:"念旧，常被细节触动", score:1},
+    {key:"C", text:"更关注当下和下一步", score:2},
+    {key:"D", text:"重视传承与共同记忆", score:3}
+  ]},
+  {star:false, text:"你嘴上说“我不在乎别人怎么看”，其实最不想承认：", options:[
+    {key:"A", text:"我挺希望被群体需要", score:3},
+    {key:"B", text:"我喜欢有人陪着", score:2},
+    {key:"C", text:"我希望被看见", score:1},
+    {key:"D", text:"我一个人也能行", score:0}
+  ]},
+  {star:false, text:"你更看重的人生状态是：", options:[
+    {key:"A", text:"独立清醒，有骨气", score:0},
+    {key:"B", text:"有情有义，温柔有韧性", score:1},
+    {key:"C", text:"热烈鲜明，活得有劲", score:2},
+    {key:"D", text:"宽厚可靠，能庇护他人", score:3}
+  ]}
+];
+
+/* ---------- 数据：10 种树的结果说明（与测试题.docx 一致） ---------- */
+const TREES = [
+  {min:0,max:2,name:"松树",keywords:"坚韧孤高、守原则",shape:"pine",colors:["#2f7d55","#3d9a6a","#54b583"],
+   look:"松树多为常绿针叶乔木，树冠苍劲，针叶成束，四季常青。它耐寒、耐旱、耐瘠薄，常生长在山地、岩石缝隙和北方山林中，环境越严酷越显挺拔。",
+   personality:"独立、清醒、有骨气，原则性强，能扛压，不轻易随环境改变。你不太喜欢依赖别人，更愿意靠自己解决问题。",
+   behaviors:[
+     "遇到压力时先自己消化，不轻易开口求助，容易被误以为“不需要人陪”。",
+     "做决定时先看原则和标准，不轻易妥协，团队里常是坚持底线的人。",
+     "对不认同的事会保持距离，显得话少、有存在感但不太好接近。",
+     "关系慢热，一旦认定就可靠，但表达关心不够直接。",
+     "比较负责，习惯性忽略自己的疲惫和情绪。"
+   ],
+   tip:"独立不是什么都自己扛，偶尔求助不会削弱你的骨气。"},
+  {min:3,max:5,name:"柳树",keywords:"柔韧多情、善解人意",shape:"willow",colors:["#7fb45f","#9ccb78","#b7dc93"],
+   look:"柳树是落叶乔木，枝条细长柔软、下垂，叶片狭长，常临水而生，喜湿润的河岸、湖畔。它插枝易活，姿态轻盈，风一吹就摇曳。",
+   personality:"温和、细腻、善解人意，适应力强，外表柔软但内有韧性。你习惯先理解别人，再表达自己。",
+   behaviors:[
+     "发生冲突时先缓和气氛，不愿正面硬碰，容易成为团队里的调停者。",
+     "很会体谅别人，但不容易拒绝，常把别人的需求放在自己前面。",
+     "环境适应快，但选择时容易犹豫，因为总在权衡各方感受。",
+     "情绪细腻，容易被细节触动，需要被看见和被回应。",
+     "人际中是安静的倾听者，大家都愿意交朋友，但真正知心的朋友不多。"
+   ],
+   tip:"温柔要有边界，先照顾好自己的感受，再照顾别人。"},
+  {min:6,max:8,name:"杨树",keywords:"直率昂扬、行动快",shape:"poplar",colors:["#69a94f","#8bc56a","#a9d98a"],
+   look:"杨树是落叶乔木，树干通直高耸，叶片在风中容易沙沙作响，成排生长时很有气势。它喜光、生长快，常见于平原、路旁和防护林带。",
+   personality:"直率、爽朗、行动力强，想到就做，不喜欢拖泥带水。你有明显的向上感，愿意快速推进事情。",
+   behaviors:[
+     "接到任务先行动，效率高，但也可能忽略别人的节奏和感受。",
+     "表达直接，高兴和不满都容易说出来，有时显得“嗓门大”或太冲。",
+     "团队里是推进者，适合破局和开局，但不喜欢反复开会和绕弯子。",
+     "压力大时用忙碌冲过去，而不是停下来消化情绪。",
+     "冲突中倾向快刀斩乱麻，可能错过对方真正想表达的东西。"
+   ],
+   tip:"行动快是优势，但偶尔也可以放慢半拍，听听别人的节奏。"},
+  {min:9,max:11,name:"银杏",keywords:"沉静儒雅、重积累",shape:"ginkgo",colors:["#e0a838","#f2c55b","#f7dc8f"],
+   look:"银杏是落叶乔木，叶片呈扇形，秋天转为金黄，树形端正，寿命很长，根系深。它喜光，生长慢但持久，是古老而安静的树种。",
+   personality:"沉静、儒雅、有耐心，重视积累和分寸感。你不喜欢仓促决定，更愿意把一件事做扎实、做体面。",
+   behaviors:[
+     "做决定前会收集信息、反复权衡，显得谨慎甚至有点慢热。",
+     "重视长期价值，不轻易追热点，愿意为“值得的事”持续投入。",
+     "社交上不主动热场，和熟人更自在，给人有教养但有距离感的印象。",
+     "对品质、秩序和体面有要求，不喜欢太粗糙的处理方式。",
+     "可能因为想得太周全而错过时机，或显得有点固执。"
+   ],
+   tip:"积累是你的底气，但“草率”的“率”也是“效率”的“率”。"},
+  {min:12,max:14,name:"梧桐",keywords:"清雅担当、愿遮荫",shape:"wutong",colors:["#4e9b73","#6db788","#96cda7"],
+   look:"梧桐是落叶乔木，叶片大而掌状，树干清秀，树冠能形成浓荫。它喜光、喜温暖湿润，常出现在庭院、街道和旧式院落旁，自带安静的生活感。",
+   personality:"清雅、有担当，愿意给别人遮荫。你重情义但不张扬，习惯用行动照顾人，是让人安心的存在。",
+   behaviors:[
+     "团队里主动承担协调和兜底的事，别人有困难时容易第一个伸手。",
+     "重情义、念旧，对熟悉的人和地方有责任感，不轻易离开。",
+     "不喜欢张扬自己的付出，累了也不一定说，容易把责任揽在身上。",
+     "做选择时会考虑对身边人的影响，有时因此委屈自己。",
+     "给人可靠、温和、有分寸的印象，但边界感需要练习。"
+   ],
+   tip:"给别人遮荫之前，也要注意自己的叶子。"},
+  {min:15,max:17,name:"枫树",keywords:"热烈敏感、表现力强",shape:"maple",colors:["#d94f45","#ec7048","#f49b63"],
+   look:"枫树多为落叶乔木或小乔木，叶片掌状，秋日转为鲜红或金黄，远看非常醒目。它喜光、稍耐阴，常在山地、公园和庭院中形成鲜明色彩。",
+   personality:"热烈、敏感、有表现力，情绪鲜明，容易感染别人。你对美、对氛围、对被看见有较强需求。",
+   behaviors:[
+     "情绪写在脸上，高兴时能带动全场，低落时也很明显。",
+     "表达欲和创造力强，适合做有表现力、有创意的事。",
+     "冲突中容易直接表达不满，不太能长期憋着。",
+     "受挫时反应明显，需要被认可和被回应，恢复后又能很快热起来。",
+     "团队里是气氛制造者，但情绪起伏可能影响判断和关系。"
+   ],
+   tip:"热烈是你的光，情绪上来时给自己一点缓冲，别让反应跑在判断前面。"},
+  {min:18,max:20,name:"柏树",keywords:"肃穆守序、沉稳可靠",shape:"cypress",colors:["#2c6a50","#3d8061","#559877"],
+   look:"柏树是常绿乔木，树形端正，多呈圆锥形或柱状，鳞叶深绿，耐寒耐旱，四季不凋。它常被种在陵园、庙宇和纪念性场所，自带肃穆感。",
+   personality:"沉稳、克制、守序，重承诺，给人可靠但有距离感的印象。你不喜欢轻浮和临时变卦，更看重长期责任。",
+   behaviors:[
+     "答应的事会认真做到，是团队里“交给他就放心”的角色。",
+     "压力下保持克制，不轻易表露情绪，别人可能不知道你也在硬撑。",
+     "喜欢规则和秩序，不喜欢临时改计划，变化太快会让你不安。",
+     "社交中话不多，有分寸感，但容易显得严肃、不好亲近。",
+     "适合承担长期责任，但可能因为太保守而错过灵活调整的机会。"
+   ],
+   tip:"可靠不等于永远不动声色，适当表达感受会让人更懂你。"},
+  {min:21,max:23,name:"槐树",keywords:"温厚怀旧、亲和朴实",shape:"huai",colors:["#81b45f","#a3c97d","#c2dda1"],
+   look:"槐树是落叶乔木，羽状复叶，夏日开淡黄色小花，带清香。它喜光、耐旱、耐瘠薄，常出现在街巷、村落和旧城记忆里，很有乡土气。",
+   personality:"温厚、怀旧、亲和、朴实，重视共同记忆和熟人关系。你身上有社区感，是让人愿意靠近的“老邻居型”人格。",
+   behaviors:[
+     "念旧，容易记住旧人旧事，对老地方、老朋友有很深的感情。",
+     "在群体里是黏合剂，善于维持关系、照顾气氛，不喜欢撕破脸。",
+     "不太会拒绝熟人请求，容易因为人情而接下额外负担。",
+     "喜欢稳定、熟悉的环境，面对大变化会先顾及人情和旧关系。",
+     "做决定时可能优柔，因为不想让任何一方失望。"
+   ],
+   tip:"念旧是温度，但不必为了旧关系牺牲自己的边界。"},
+  {min:24,max:26,name:"香樟",keywords:"沉稳包容、低调有保护欲",shape:"camphor",colors:["#3f8f6b","#5aa37e","#7ebb98"],
+   look:"香樟是常绿乔木，树冠浓密，叶片革质，揉搓后有清香。它喜温暖湿润，常见于南方城市街道、庭院和公园，四季常绿，存在感强但不张扬。",
+   personality:"沉稳、包容、低调，有保护欲。你不一定站在最前面，但常常是默默兜底、让人安心的人。",
+   behaviors:[
+     "团队里不抢功，愿意做幕后支撑，别人出事时你会先稳住局面。",
+     "包容度高，能接住别人的情绪，但自己的情绪常常憋着不说。",
+     "做决定偏稳妥，不喜欢冒险和激烈冲突，倾向慢慢消化问题。",
+     "有保护欲，容易照顾别人到边界模糊，累了也不一定开口。",
+     "给人“低调但靠得住”的印象，但可能因为太能忍而积累委屈。"
+   ],
+   tip:"包容别人之前，先照顾自己的感受。"},
+  {min:27,max:30,name:"榕树",keywords:"宽厚联结、重群体与庇护",shape:"banyan",colors:["#3f9668","#5cae7c","#82c79a"],
+   look:"榕树是常绿乔木，树冠庞大，气根垂落，能“独木成林”。它喜高温多湿，常见于南方，枝干和气根交织，像一片能庇护很多人的小天地。",
+   personality:"宽厚、重联结，有很强的群体意识和庇护欲。你重视家族、团队和“自己人”，愿意为群体撑起一片空间。",
+   behaviors:[
+     "天然的组织者和庇护者，喜欢把大家聚在一起，照顾落单的人。",
+     "重关系、重承诺，对“自己人”很护短，容易为群体承担压力。",
+     "边界感偏弱，容易把别人的事当成自己的事，过度操心。",
+     "善于联结资源和人，但有时会因为太顾群体而忽略个人需求。",
+     "压力大时习惯为群体扛着，不太愿意展示脆弱。"
+   ],
+   tip:"你能为别人撑起一片树冠，也要记得给自己留一根可以依靠的枝干。"}
+];
+
+/* ---------- 树木插画 ---------- */
+function treeSVG(shape, c){
+  let art = "";
+  const trunk = '<path d="M95 200 Q98 160 96 118 L104 118 Q102 160 105 200 Z" fill="#966640"/>'+
+                '<path d="M100 196 L100 130" stroke="#7a5236" stroke-width="2" opacity=".35"/>';
+  if(shape==="pine"){
+    art = '<path d="M96 200 L98 122 H102 L104 200 Z" fill="#8b5e3c"/>'+
+          '<path d="M100 18 L68 76 H132 Z" fill="'+c[0]+'"/>'+
+          '<path d="M100 44 L57 110 H143 Z" fill="'+c[1]+'"/>'+
+          '<path d="M100 72 L46 142 H154 Z" fill="'+c[2]+'"/>';
+  }else if(shape==="willow"){
+    art = trunk+
+      '<ellipse cx="100" cy="68" rx="60" ry="32" fill="'+c[1]+'"/>'+
+      '<ellipse cx="78" cy="60" rx="34" ry="22" fill="'+c[0]+'" opacity=".9"/>'+
+      '<ellipse cx="124" cy="62" rx="30" ry="20" fill="'+c[2]+'"/>'+
+      '<path d="M52 80 Q44 118 54 158 M70 86 Q64 126 72 170 M90 90 Q86 134 92 176 M112 88 Q116 132 110 170 M132 84 Q140 122 130 160 M148 76 Q154 112 146 146" stroke="'+c[0]+'" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>';
+  }else if(shape==="poplar"){
+    art = '<path d="M97 200 L98 62 H102 L103 200 Z" fill="#8b5e3c"/>'+
+      '<ellipse cx="100" cy="72" rx="31" ry="74" fill="'+c[1]+'"/>'+
+      '<ellipse cx="93" cy="66" rx="18" ry="64" fill="'+c[0]+'" opacity=".8"/>'+
+      '<ellipse cx="113" cy="88" rx="12" ry="34" fill="'+c[2]+'" opacity=".85"/>'+
+      '<path d="M100 24 L108 42 L100 56 L92 42 Z" fill="'+c[2]+'"/>';
+  }else if(shape==="ginkgo"){
+    art = trunk+
+      '<g fill="'+c[0]+'">'+
+      '<path d="M100 68 L100 34 C118 34 132 46 136 62 C124 70 108 70 100 68Z" transform="translate(-2 -8) rotate(-18 100 60)"/>'+
+      '<path d="M100 68 L100 34 C118 34 132 46 136 62 C124 70 108 70 100 68Z" transform="translate(0 8) rotate(26 100 60)"/>'+
+      '<path d="M100 68 L100 34 C118 34 132 46 136 62 C124 70 108 70 100 68Z" transform="translate(-4 26) rotate(-34 100 60)"/>'+
+      '</g><g fill="'+c[1]+'">'+
+      '<path d="M100 68 L100 34 C118 34 132 46 136 62 C124 70 108 70 100 68Z" transform="translate(2 -2) scale(-1 1) translate(-200 0)"/>'+
+      '<path d="M100 68 L100 34 C118 34 132 46 136 62 C124 70 108 70 100 68Z" transform="translate(0 18) scale(-1 1) translate(-200 0) rotate(-18 100 60)"/>'+
+      '<path d="M100 68 L100 34 C118 34 132 46 136 62 C124 70 108 70 100 68Z" transform="translate(0 38) scale(-1 1) translate(-200 0) rotate(18 100 60)"/>'+
+      '</g><circle cx="76" cy="118" r="6" fill="'+c[2]+'"/><circle cx="128" cy="132" r="5" fill="'+c[2]+'"/>';
+  }else if(shape==="wutong"){
+    art = trunk+
+      '<circle cx="100" cy="76" r="54" fill="'+c[1]+'"/>'+
+      '<circle cx="76" cy="62" r="32" fill="'+c[0]+'"/>'+
+      '<circle cx="128" cy="70" r="29" fill="'+c[2]+'"/>'+
+      '<path d="M52 96 Q66 82 82 92 Q68 108 52 96Z" fill="'+c[0]+'" opacity=".8"/>'+
+      '<path d="M140 104 Q126 90 112 100 Q128 116 140 104Z" fill="'+c[1]+'" opacity=".85"/>';
+  }else if(shape==="maple"){
+    const leaf = 'M0 -19 L5 -8 L17 -11 L9 -2 L17 8 L5 5 L0 19 L-5 5 L-17 8 L-9 -2 L-17 -11 L-5 -8 Z';
+    art = trunk+
+      '<circle cx="100" cy="78" r="52" fill="'+c[1]+'" opacity=".9"/>'+
+      '<g fill="'+c[0]+'"><path d="'+leaf+'" transform="translate(70 58) rotate(-16) scale(1.05)"/>'+
+      '<path d="'+leaf+'" transform="translate(126 54) rotate(18) scale(1.1)"/>'+
+      '<path d="'+leaf+'" transform="translate(100 98) rotate(-8) scale(1.15)"/></g>'+
+      '<g fill="'+c[2]+'"><path d="'+leaf+'" transform="translate(98 38) rotate(10) scale(.9)"/>'+
+      '<path d="'+leaf+'" transform="translate(56 94) rotate(22) scale(.85)"/>'+
+      '<path d="'+leaf+'" transform="translate(146 96) rotate(-14) scale(.9)"/></g>';
+  }else if(shape==="cypress"){
+    art = '<path d="M96 200 L98 130 H102 L104 200 Z" fill="#7a5238"/>'+
+      '<path d="M100 14 C124 58 128 108 118 148 L82 148 C72 108 76 58 100 14 Z" fill="'+c[0]+'"/>'+
+      '<path d="M100 42 C116 80 119 118 112 148 H88 C81 118 84 80 100 42 Z" fill="'+c[1]+'"/>'+
+      '<path d="M100 74 Q110 110 104 146 Q96 110 100 74Z" fill="'+c[2]+'" opacity=".8"/>';
+  }else if(shape==="huai"){
+    art = trunk+
+      '<ellipse cx="100" cy="66" rx="56" ry="30" fill="'+c[1]+'"/>'+
+      '<ellipse cx="74" cy="58" rx="28" ry="20" fill="'+c[0]+'"/>'+
+      '<ellipse cx="128" cy="60" rx="26" ry="18" fill="'+c[2]+'"/>'+
+      '<g fill="'+c[0]+'" opacity=".85">'+
+      '<ellipse cx="58" cy="92" rx="7" ry="4" transform="rotate(28 58 92)"/><ellipse cx="68" cy="100" rx="7" ry="4" transform="rotate(-20 68 100)"/>'+
+      '<ellipse cx="80" cy="106" rx="7" ry="4" transform="rotate(28 80 106)"/><ellipse cx="124" cy="100" rx="7" ry="4" transform="rotate(-24 124 100)"/>'+
+      '<ellipse cx="138" cy="92" rx="7" ry="4" transform="rotate(22 138 92)"/><ellipse cx="150" cy="84" rx="7" ry="4" transform="rotate(-18 150 84)"/></g>';
+  }else if(shape==="camphor"){
+    art = trunk+
+      '<circle cx="100" cy="88" r="56" fill="'+c[1]+'"/>'+
+      '<circle cx="72" cy="74" r="34" fill="'+c[0]+'"/>'+
+      '<circle cx="130" cy="76" r="32" fill="'+c[2]+'"/>'+
+      '<circle cx="100" cy="50" r="28" fill="'+c[0]+'" opacity=".9"/>'+
+      '<g fill="#fff" opacity=".75"><circle cx="66" cy="52" r="3"/><circle cx="142" cy="58" r="3"/><circle cx="112" cy="34" r="2.5"/><circle cx="88" cy="112" r="2.5"/></g>';
+  }else{ /* banyan */
+    art = '<path d="M92 200 Q96 150 94 116 H106 Q104 150 108 200 Z" fill="#8b5e3c"/>'+
+      '<path d="M88 118 Q70 150 74 196 M112 118 Q130 150 126 196" stroke="#966640" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+      '<ellipse cx="100" cy="78" rx="72" ry="36" fill="'+c[1]+'"/>'+
+      '<ellipse cx="72" cy="68" rx="38" ry="25" fill="'+c[0]+'"/>'+
+      '<ellipse cx="130" cy="68" rx="36" ry="24" fill="'+c[2]+'"/>'+
+      '<path d="M60 102 Q58 140 62 172 M82 108 Q80 148 84 184 M118 108 Q120 148 116 184 M140 102 Q142 140 138 172" stroke="#a97952" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>';
+  }
+  return '<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+shape+' 插画">'+
+    '<ellipse cx="100" cy="205" rx="66" ry="8" fill="#dcefdc"/>'+art+'</svg>';
+}
+
+/* ---------- 状态与交互 ---------- */
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let locked = false;
+
+const $ = id => document.getElementById(id);
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderQuiz(){
+  const q = QUESTIONS[current];
+  const pct = Math.round((current+1)/QUESTIONS.length*100);
+  $("qNum").textContent = "Q " + String(current+1).padStart(2,"0");
+  $("qStar").hidden = !q.star;
+  $("qTitle").textContent = q.text;
+  $("progressText").textContent = "第 " + (current+1) + " / " + QUESTIONS.length + " 题";
+  $("progressPct").textContent = pct + "%";
+  $("progressFill").style.width = pct + "%";
+  $("progressBar").setAttribute("aria-valuenow", pct);
+  $("prevBtn").disabled = current === 0;
+  $("prevBtn").style.opacity = current === 0 ? ".4" : "1";
+  const box = $("options");
+  box.innerHTML = "";
+  q.options.forEach((op,i)=>{
+    const btn = document.createElement("button");
+    btn.className = "opt" + (answers[current] === i ? " chosen" : "");
+    btn.innerHTML = '<span class="key">'+op.key+'</span><span class="txt">'+op.text+'</span><span class="arrow">›</span>';
+    btn.addEventListener("click",()=>choose(i,btn));
+    box.appendChild(btn);
+  });
+}
+function choose(i,btn){
+  if(locked) return;
+  locked = true;
+  answers[current] = i;
+  document.querySelectorAll(".opt").forEach(b=>b.classList.remove("chosen"));
+  btn.classList.add("chosen");
+  setTimeout(()=>{
+    locked = false;
+    if(current < QUESTIONS.length-1){ current++; renderQuiz(); }
+    else showResult();
+  },280);
+}
+function showResult(){
+  const score = answers.reduce((sum,idx,i)=>sum+QUESTIONS[i].options[idx].score,0);
+  const tree = TREES.find(t=>score>=t.min && score<=t.max) || TREES[TREES.length-1];
+  $("treePortrait").innerHTML = treeSVG(tree.shape,tree.colors);
+  $("treeName").textContent = tree.name;
+  $("treeChips").innerHTML = tree.keywords.split("、").map(k=>'<span class="chip">'+k+'</span>').join("");
+  $("scoreNum").textContent = score;
+  $("look").textContent = tree.look;
+  $("personality").textContent = tree.personality;
+  $("behaviors").innerHTML = tree.behaviors.map(b=>"<li>"+b+"</li>").join("");
+  $("tip").textContent = tree.tip;
+  const segIndex = TREES.indexOf(tree);
+  $("scale").innerHTML = TREES.map((t,i)=>'<div class="seg'+(i===segIndex?" on":"")+'" title="'+t.name+' '+t.min+'—'+t.max+'分"></div>').join("");
+  $("scaleNote").textContent = "你的 "+score+" 分落在「"+tree.min+"—"+tree.max+" 分」区间，对应 "+tree.name+"。";
+  showScreen("result");
+}
+function reset(){
+  current = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  locked = false;
+  renderQuiz();
+  showScreen("intro");
+}
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(()=>t.classList.remove("show"),1800);
+}
+function copyText(text){
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(()=>toast("已复制到剪贴板")).catch(()=>fallback());
+  }else fallback();
+  function fallback(){
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{document.execCommand("copy");toast("已复制到剪贴板");}catch(e){toast("复制失败，请手动选择文本");}
+    document.body.removeChild(ta);
+  }
+}
+function resultText(){
+  const score = answers.reduce((sum,idx,i)=>sum+QUESTIONS[i].options[idx].score,0);
+  const tree = TREES.find(t=>score>=t.min && score<=t.max) || TREES[TREES.length-1];
+  return "我的树木人格测试结果："+tree.name+"（"+score+"/30 分）\n关键词："+tree.keywords+
+         "\n树的样子："+tree.look+"\n对应性格："+tree.personality+
+         "\n可能导致的行为：\n"+tree.behaviors.map((b,i)=>"  "+(i+1)+". "+b).join("\n")+
+         "\n送你一句话："+tree.tip+"\n——你是哪一种树？";
+}
+
+$("heroArt").innerHTML = treeSVG("wutong",["#4e9b73","#6db788","#96cda7"]);
+$("startBtn").addEventListener("click",()=>{renderQuiz();showScreen("quiz");});
+$("quitBtn").addEventListener("click",reset);
+$("prevBtn").addEventListener("click",()=>{if(!locked && current>0){current--;renderQuiz();}});
+$("againBtn").addEventListener("click",reset);
+$("copyBtn").addEventListener("click",()=>copyText(resultText()));
+document.addEventListener("keydown",e=>{
+  if(!$("quiz").classList.contains("active") || locked) return;
+  if(e.key>="1" && e.key<="4"){ choose(Number(e.key)-1, document.querySelectorAll(".opt")[Number(e.key)-1]); }
+  if(e.key==="Backspace" && current>0){ current--; renderQuiz(); }
+});
+</script>
+</body>
+</html>
